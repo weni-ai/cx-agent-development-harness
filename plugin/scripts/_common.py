@@ -201,6 +201,60 @@ def venv_bin(name: str) -> Path:
     return project_root() / ".venv" / bin_dir / f"{name}{suffix}"
 
 
+# --- Isolated Weni CLI per project folder ---------------------------------
+# The Weni CLI keeps its login AND its current project in Path.home()/.weni_cli,
+# shared by every terminal and Claude session: `weni project use` in one session
+# silently retargets deploys in all the others. Running the CLI with
+# HOME=<project>/.weni_home gives each folder its own state. The user's login is
+# copied once from ~/.weni_cli; afterwards the folder keeps its own project.
+_WENI_WRAPPER = """#!/bin/sh
+# Weni CLI isolated for this folder (login + current project in .weni_home/.weni_cli).
+DIR="$(cd "$(dirname "$0")" && pwd)"
+HOME="$DIR" exec "$DIR/../.venv/bin/weni" "$@"
+"""
+
+
+def weni_home() -> Path:
+    """Folder that acts as HOME for this project's Weni CLI."""
+    return project_root() / ".weni_home"
+
+
+def weni_config() -> Path:
+    """This project's Weni CLI config (token + current project)."""
+    return weni_home() / ".weni_cli"
+
+
+def ensure_weni_home() -> Path:
+    """Create .weni_home (login copied once from ~/.weni_cli) and its `weni` wrapper."""
+    import shutil
+
+    home = weni_home()
+    home.mkdir(exist_ok=True)
+    local_cfg = weni_config()
+    global_cfg = Path(os.path.expanduser("~")) / ".weni_cli"
+    if not local_cfg.exists() and global_cfg.exists() and global_cfg.resolve() != local_cfg.resolve():
+        shutil.copy2(global_cfg, local_cfg)
+    if local_cfg.exists():
+        os.chmod(local_cfg, 0o600)
+    wrapper = home / "weni"
+    if not wrapper.exists() or wrapper.read_text(encoding="utf-8") != _WENI_WRAPPER:
+        wrapper.write_text(_WENI_WRAPPER, encoding="utf-8")
+        wrapper.chmod(0o755)
+    gitignore = project_root() / ".gitignore"
+    lines = gitignore.read_text(encoding="utf-8").splitlines() if gitignore.exists() else []
+    if ".weni_home/" not in lines:
+        gitignore.write_text("\n".join(lines + [".weni_home/"]) + "\n", encoding="utf-8")
+    return home
+
+
+def weni_env() -> dict:
+    """Environment for every `weni` subprocess: HOME points at this project's .weni_home."""
+    ensure_weni_home()
+    env = dict(os.environ)
+    env["HOME"] = str(weni_home())
+    return env
+
+
 def slugify(text: str) -> str:
     """Convert free text into a short, filesystem-safe slug."""
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")

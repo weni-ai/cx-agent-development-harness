@@ -54,10 +54,10 @@ exists). Never pack several agents into one definition.
    In a folder that was never set up (no `/weni:setup`) it sets everything up by
    itself (.gitignore, `.venv`, weni-cli; tell the user the first time takes about a
    minute), then applies the readiness gate. If it does not print a run dir, resolve what it printed and run it again:
-   - `AUTH_REQUIRED` → ask the user to type `! .venv/bin/weni login` (browser OAuth).
+   - `AUTH_REQUIRED` → ask the user to type `! .weni_home/weni login` (browser OAuth).
      Never run it yourself.
-   - `PROJECT_NOT_SELECTED` → run `printf 'q\n' | .venv/bin/weni project list`, ask
-     the user which project, run `.venv/bin/weni project use <uuid>`.
+   - `PROJECT_NOT_SELECTED` → run `printf 'q\n' | .weni_home/weni project list`, ask
+     the user which project, run `.weni_home/weni project use <uuid>`.
    - `PROBE_ERROR` / install failure → show the output to the user.
    - `AGENT_NOT_FOUND` (edit mode) → go back to step 2; never create the agent.
    No pipeline starts until the run exists.
@@ -106,7 +106,7 @@ credentials, and constraints. In edit mode the agent is already at `agents/<slug
      Then assign it to the Manager (`weni eval` only reaches assigned agents) with
      `weni:platform` (`assign <slug>`); its Finish question is the confirmation. `--check` must print
      `EVAL_READY` before the eval; ask before starting it.
-   - **(c) Pause to switch to a test project** (`.venv/bin/weni project use <uuid>`), then ask again.
+   - **(c) Pause to switch to a test project** (`.weni_home/weni project use <uuid>`), then ask again.
    - If `--check` printed `EVAL_READY` (already deployed, current and assigned), offer to run it directly.
    - `EVAL_NOT_ASSIGNED` → assign with `weni:platform`. Never evaluate in that state.
    - If the user says the current local version is already deployed outside the harness:

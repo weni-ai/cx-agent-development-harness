@@ -33,8 +33,17 @@ The gate (`${CLAUDE_PLUGIN_ROOT}/scripts/check_ready.py`) returns `READY`, `AUTH
 `init_run.py` refuses to create a run unless it is `READY`.
 
 `weni login` is a browser OAuth flow: only the human runs it (in Claude Code:
-`! .venv/bin/weni login`). The token persists in `~/.weni_cli`, so it is a one-time
-action. Never run `weni login` from an agent step.
+`! .weni_home/weni login`). The token persists in `.weni_home/.weni_cli`, so it is a one-time
+action per folder. Never run `weni login` from an agent step.
+
+**Isolated CLI per folder.** The Weni CLI stores its login and *current project* in
+`Path.home()/.weni_cli`. The global `~/.weni_cli` is shared by every terminal and Claude
+session, so `weni project use` elsewhere would silently retarget this folder's deploys.
+The harness therefore runs the CLI with `HOME=<project>/.weni_home` (created by
+`/weni:setup` and the readiness check, login copied once from `~/.weni_cli`). Always use
+`.weni_home/weni <command>` — never bare `weni` or `.venv/bin/weni` — and never change
+the global `~/.weni_cli`. The harness scripts (`deploy.py`, `run_tool_tests.py`,
+`run_eval.py`, `check_ready.py`) already do this.
 
 ## Quick Reference
 
@@ -221,9 +230,9 @@ tests:
 ### CLI Workflow
 
 ```bash
-weni login
+./.weni_home/weni login   # isolated per folder (see above)
 weni project list
-weni project use <project-uuid>
+./.weni_home/weni project use <project-uuid>
 weni project push agent_definition.yaml
 ```
 

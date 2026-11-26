@@ -22,7 +22,7 @@ import venv
 from pathlib import Path
 
 # Local
-from _common import project_root, venv_bin
+from _common import ensure_weni_home, project_root, venv_bin
 from check_ready import ensure_ready
 
 EXIT_SETUP_ERROR = 30
@@ -102,6 +102,7 @@ def main() -> None:
     ensure_deploy_ask_rule()
     ensure_venv()
     install_cli()
+    ensure_weni_home()
     report_agents()
     ensure_ready()
     print("READY")

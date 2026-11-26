@@ -5,6 +5,12 @@ Breaking / New / Changed / Fixed. Versions follow semver.
 
 ## Unreleased
 
+### Changed
+- Each project folder now has its own Weni CLI login and selected project (`.weni_home/`,
+  git-ignored, login copied once from `~/.weni_cli`), so switching projects in another
+  terminal or Claude session no longer changes where this folder deploys. Use
+  `.weni_home/weni <command>` (e.g. `.weni_home/weni login`, `.weni_home/weni project use`).
+
 ## 2.4.0 — 2026-10-09
 
 ### New

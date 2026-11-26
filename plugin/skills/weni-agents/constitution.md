@@ -1909,13 +1909,13 @@ project-root/
 
 ```bash
 # 1. Login to Weni platform
-weni login
+./.weni_home/weni login   # isolated per folder
 
 # 2. List available projects
 weni project list
 
 # 3. Select project to work with
-weni project use <project-uuid>
+./.weni_home/weni project use <project-uuid>
 
 # 4. Verify current project
 weni project current
@@ -1960,8 +1960,8 @@ Agent Evaluation allows you to automatically test your Weni agents by defining t
 
 ### Prerequisites
 
-- Weni CLI installed and authenticated (`weni login`)
-- A project selected (`weni project use <project-uuid>`)
+- Weni CLI installed and authenticated (`.weni_home/weni login`; the CLI is isolated per folder in `.weni_home`)
+- A project selected (`.weni_home/weni project use <project-uuid>`)
 - An active agent configured in your Weni project
 
 > **Harness note:** `weni eval run` talks to the agent **deployed** in the selected
@@ -2069,7 +2069,7 @@ When using `--verbose`, the reasoning column shows the evaluator's explanation f
 ### Troubleshooting
 
 - **"Could not find agent_evaluation.yml"**: Run `weni eval init` first, or specify the correct directory with `--plan-dir`
-- **Authentication errors (401)**: Run `weni login` to refresh your token; verify project with `weni project current`
+- **Authentication errors (401)**: Run `.weni_home/weni login` to refresh your token; verify project with `.weni_home/weni project current`
 - **Evaluation timeout**: Check if the agent is active and properly configured in the Weni platform
 - **Tests failing unexpectedly**: Use `--verbose` to see reasoning; ensure `expected_results` are clear and specific
 

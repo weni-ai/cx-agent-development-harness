@@ -22,7 +22,7 @@ import argparse
 import subprocess
 
 # Local
-from _common import agent_dir, record_deployment, venv_bin
+from _common import agent_dir, record_deployment, venv_bin, weni_env
 from check_ready import current_project, ensure_ready
 
 PUSH_TIMEOUT_SECONDS = 600
@@ -48,6 +48,7 @@ def main() -> None:
             result = subprocess.run(
                 [str(venv_bin("weni")), "project", "push", "agent_definition.yaml"],
                 cwd=str(agent_dir(args.target)),
+                env=weni_env(),
                 input="",
                 capture_output=True,
                 text=True,

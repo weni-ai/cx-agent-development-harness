@@ -26,7 +26,7 @@ from datetime import datetime
 from pathlib import Path
 
 # Local (first: _common re-runs this script inside the project .venv, which has PyYAML)
-from _common import agent_dir, venv_bin
+from _common import agent_dir, venv_bin, weni_env
 
 # Third-party
 try:
@@ -66,7 +66,7 @@ def collect_tools(definition: dict, agent_filter: str | None = None) -> list[tup
 def run_tool(weni: Path, definition_file: str, agent_key: str, tool_key: str, cwd: Path) -> tuple[str, bool]:
     """Run a single tool test with verbose flag and return (output, passed)."""
     command = [str(weni), "run", definition_file, agent_key, tool_key, "-v"]
-    result = subprocess.run(command, cwd=str(cwd), capture_output=True, text=True)
+    result = subprocess.run(command, cwd=str(cwd), capture_output=True, text=True, env=weni_env())
     combined = result.stdout + ("\n" + result.stderr if result.stderr else "")
     passed = result.returncode == 0 and not any(marker in combined for marker in FAILURE_MARKERS)
     return combined, passed

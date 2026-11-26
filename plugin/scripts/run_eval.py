@@ -38,7 +38,7 @@ from datetime import datetime
 from pathlib import Path
 
 # Local
-from _common import agent_dir, deployment_status, is_assigned, latest_open_run, load_state, venv_bin
+from _common import agent_dir, deployment_status, is_assigned, latest_open_run, load_state, venv_bin, weni_env
 from check_ready import current_project, ensure_ready
 
 DEFAULT_MAX_ROUNDS = 3
@@ -133,7 +133,8 @@ def main() -> None:
     started = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     try:
         result = subprocess.run(
-            command, cwd=str(agent_dir(target)), capture_output=True, text=True, timeout=args.timeout
+            command, cwd=str(agent_dir(target)), capture_output=True, text=True, timeout=args.timeout,
+            env=weni_env(),
         )
         output = result.stdout + ("\n" + result.stderr if result.stderr else "")
         failed = result.returncode != 0 or any(marker in output for marker in FAILURE_MARKERS)

@@ -82,7 +82,7 @@ architecture diagram, which you leave as an empty placeholder for the user. Sect
 3. **`## Collaborators`** — table generated from `agents/*/`: slug · one-line purpose
    · link to its README (`agents/<slug>/README.md`).
 4. **`## Setup`** — install the `weni` Claude Code plugin; `/weni:setup` (or the first `/weni:new-agent`)
-   creates `.venv` and installs `weni-cli`; run `.venv/bin/weni login` if asked.
+   creates `.venv` and installs `weni-cli`; run `.weni_home/weni login` if asked.
 5. **`## Deploy`** — push per collaborator:
    `cd agents/<slug> && weni project push agent_definition.yaml`.
 

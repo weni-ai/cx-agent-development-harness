@@ -28,7 +28,7 @@ import time
 from pathlib import Path
 
 # Local
-from _common import agents_root, latest_open_run, project_root, runs_dir, venv_bin
+from _common import agents_root, ensure_weni_home, latest_open_run, project_root, runs_dir, venv_bin, weni_config, weni_env
 from discover_agents import find_definitions
 from update_check import update_notice
 
@@ -43,9 +43,10 @@ EXIT_CODES = {
 FIXES = {
     "READY": "Weni CLI is logged in and a project is selected.",
     "AUTH_REQUIRED": "Log in once (browser OAuth). In Claude Code type: "
-    "`! .venv/bin/weni login` — in any other terminal: `.venv/bin/weni login`.",
-    "PROJECT_NOT_SELECTED": "Select the Weni project: `printf 'q\\n' | .venv/bin/weni project list`, "
-    "then `.venv/bin/weni project use <project-uuid>`.",
+    "`! .weni_home/weni login` — in any other terminal: `.weni_home/weni login`. "
+    "(.weni_home keeps this folder's Weni login and project apart from other sessions.)",
+    "PROJECT_NOT_SELECTED": "Select the Weni project for this folder: `printf 'q\\n' | .weni_home/weni project list`, "
+    "then `.weni_home/weni project use <project-uuid>`.",
     "PROBE_ERROR": "The Weni CLI returned an unexpected answer (see output below). "
     "Run `/weni:status` to see it again.",
     "NOT_INSTALLED": "This folder is not set up for Weni yet: run `/weni:setup`, or go straight "
@@ -59,7 +60,7 @@ PROJECT_MARKERS = ("current project: none", "no project")
 
 PROBE_TIMEOUT_SECONDS = 60
 CACHE_TTL_SECONDS = 15 * 60
-WENI_CONFIG = Path.home() / ".weni_cli"
+WENI_CONFIG = weni_config()
 CACHE_FILE = project_root() / ".harness" / "runs" / ".ready-cache"
 
 
@@ -68,6 +69,7 @@ def run_weni(*args: str, stdin: str = "") -> tuple[int, str]:
     try:
         result = subprocess.run(
             [str(venv_bin("weni")), *args],
+            env=weni_env(),
             input=stdin,
             capture_output=True,
             text=True,
@@ -92,6 +94,7 @@ def probe(validate_token: bool = True) -> tuple[str, str]:
     """
     if not venv_bin("weni").exists():
         return "NOT_INSTALLED", ""
+    ensure_weni_home()
     if not WENI_CONFIG.exists():
         return "AUTH_REQUIRED", ""
 
